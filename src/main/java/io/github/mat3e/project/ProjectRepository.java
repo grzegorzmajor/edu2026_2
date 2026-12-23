@@ -10,7 +10,5 @@ interface ProjectRepository extends Repository<Project, Integer> {
 
     Optional<Project> findById(Integer id);
 
-    List<Project> findAll();
-
     long count();
 }

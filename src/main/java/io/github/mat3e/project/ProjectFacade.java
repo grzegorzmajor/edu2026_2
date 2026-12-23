@@ -17,11 +17,13 @@ import static java.util.stream.Collectors.toSet;
 @Service
 public class ProjectFacade {
     private final ProjectRepository projectRepository;
+    private final ProjectQueryRepository projectQueryRepository;
     private final ProjectStepRepository projectStepRepository;
     private final TaskFacade taskFacade;
 
-    ProjectFacade(ProjectRepository projectRepository, ProjectStepRepository projectStepRepository, TaskFacade taskFacade) {
+    ProjectFacade(ProjectRepository projectRepository, ProjectQueryRepository projectQueryRepository, ProjectStepRepository projectStepRepository, TaskFacade taskFacade) {
         this.projectRepository = projectRepository;
+        this.projectQueryRepository = projectQueryRepository;
         this.projectStepRepository = projectStepRepository;
         this.taskFacade = taskFacade;
     }
@@ -80,7 +82,7 @@ public class ProjectFacade {
     }
 
     List<Project> list() {
-        return projectRepository.findAll();
+        return projectQueryRepository.findAll();
     }
 
     Optional<Project> get(int id) {

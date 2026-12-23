@@ -1,5 +1,6 @@
 package io.github.mat3e.project;
 
+import io.github.mat3e.project.dto.ProjectDto;
 import io.github.mat3e.task.TaskDto;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -12,20 +13,23 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
+import java.util.ArrayList;
 import java.util.List;
 
 @RestController
 @RequestMapping("/projects")
 class ProjectController {
     private final ProjectFacade projectFacade;
+    private final ProjectQueryRepository projectQueryRepository;
 
-    ProjectController(ProjectFacade projectFacade) {
+    ProjectController(ProjectFacade projectFacade,  ProjectQueryRepository projectQueryRepository) {
         this.projectFacade = projectFacade;
+        this.projectQueryRepository = projectQueryRepository;
     }
 
     @GetMapping
-    List<Project> list() {
-        return projectFacade.list();
+    List<ProjectDto> list() {
+        return projectQueryRepository.findBy();
     }
 
     @GetMapping("/{id}")
