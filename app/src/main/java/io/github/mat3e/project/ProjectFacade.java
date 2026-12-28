@@ -20,16 +20,29 @@ import static java.util.stream.Collectors.toSet;
 public class ProjectFacade {
     private final ProjectFactory projectFactory;
     private final ProjectRepository projectRepository;
+    private final ProjectQueryRepository projectQueryRepository;
     private final ProjectStepRepository projectStepRepository;
     private final TaskFacade taskFacade;
     private final TaskQueryRepository taskQueryRepository;
 
-    ProjectFacade(final ProjectFactory projectFactory, final ProjectRepository projectRepository, final ProjectStepRepository projectStepRepository, final TaskFacade taskFacade, final TaskQueryRepository taskQueryRepository) {
+    ProjectFacade(final ProjectFactory projectFactory, final ProjectRepository projectRepository, final ProjectQueryRepository projectQueryRepository, final ProjectStepRepository projectStepRepository, final TaskFacade taskFacade, final TaskQueryRepository taskQueryRepository) {
         this.projectFactory = projectFactory;
         this.projectRepository = projectRepository;
+        this.projectQueryRepository = projectQueryRepository;
         this.projectStepRepository = projectStepRepository;
         this.taskFacade = taskFacade;
         this.taskQueryRepository = taskQueryRepository;
+    }
+
+    void initialize() {
+        if (projectQueryRepository.count() == 0) {
+            var project = new Project();
+            project.setName("Example project");
+            project.addStep(new ProjectStep("First", -3, project));
+            project.addStep(new ProjectStep("Second", -2, project));
+            project.addStep(new ProjectStep("Third", 0, project));
+            projectRepository.save(project);
+        }
     }
 
     ProjectDto save(ProjectDto dtoToSave) {

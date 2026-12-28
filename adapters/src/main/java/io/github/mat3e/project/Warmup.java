@@ -6,23 +6,14 @@ import org.springframework.stereotype.Component;
 
 @Component("projectWarmup")
 class Warmup implements ApplicationListener<ContextRefreshedEvent> {
-    private final ProjectRepository projectRepository;
-    private final ProjectQueryRepository projectQueryRepository;
+    private final ProjectFacade projectFacade;
 
-    Warmup(final ProjectRepository projectRepository, final ProjectQueryRepository projectQueryRepository) {
-        this.projectRepository = projectRepository;
-        this.projectQueryRepository = projectQueryRepository;
+    Warmup(final ProjectFacade projectFacade) {
+        this.projectFacade = projectFacade;
     }
 
     @Override
     public void onApplicationEvent(final ContextRefreshedEvent event) {
-        if (projectQueryRepository.count() == 0) {
-            var project = new Project();
-            project.setName("Example project");
-            project.addStep(new ProjectStep("First", -3, project));
-            project.addStep(new ProjectStep("Second", -2, project));
-            project.addStep(new ProjectStep("Third", 0, project));
-            projectRepository.save(project);
-        }
+        projectFacade.initialize();
     }
 }

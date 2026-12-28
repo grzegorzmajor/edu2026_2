@@ -4,6 +4,7 @@ import io.github.mat3e.project.dto.SimpleProjectQueryEntity;
 import io.github.mat3e.task.dto.TaskDto;
 import org.springframework.stereotype.Service;
 
+import java.time.ZonedDateTime;
 import java.util.Collection;
 import java.util.List;
 
@@ -13,10 +14,19 @@ import static java.util.stream.Collectors.toList;
 public class TaskFacade {
     private final TaskFactory taskFactory;
     private final TaskRepository taskRepository;
+    private final TaskQueryRepository taskQueryRepository;
 
-    TaskFacade(final TaskFactory taskFactory, final TaskRepository taskRepository) {
+    TaskFacade(final TaskFactory taskFactory, final TaskRepository taskRepository, final TaskQueryRepository taskQueryRepository) {
         this.taskFactory = taskFactory;
         this.taskRepository = taskRepository;
+        this.taskQueryRepository = taskQueryRepository;
+    }
+
+    void initialize() {
+        if (taskQueryRepository.count() == 0) {
+            var task = new Task("Example task", ZonedDateTime.now(), null);
+            taskRepository.save(task);
+        }
     }
 
     public List<TaskDto> saveAll(Collection<TaskDto> tasks, SimpleProjectQueryEntity project) {
