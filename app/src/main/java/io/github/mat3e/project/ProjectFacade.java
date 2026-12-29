@@ -41,9 +41,9 @@ public class ProjectFacade {
         return toDto(projectRepository.save(toSave));
     }
 
-    private Project saveWithId(Project toSave) {
+    private ProjectSnapshot saveWithId(ProjectSnapshot toSave) {
         return projectRepository.findById(toSave.getId()).map(existingProject -> {
-            Set<ProjectStep> stepsToRemove = new HashSet<>();
+            Set<ProjectStepSnapshot> stepsToRemove = new HashSet<>();
             existingProject.setName(toSave.getName());
             existingProject.getSteps()
                     .forEach(existingStep -> toSave.getSteps().stream()
@@ -94,11 +94,11 @@ public class ProjectFacade {
         }).orElseThrow(() -> new IllegalArgumentException("No project found with id: " + projectId));
     }
 
-    private ProjectDto toDto(Project project) {
+    private ProjectDto toDto(ProjectSnapshot project) {
         return ProjectDto.create(project.getId(), project.getName(), project.getSteps().stream().map(this::toDto).collect(toList()));
     }
 
-    private ProjectStepDto toDto(ProjectStep step) {
+    private ProjectStepDto toDto(ProjectStepSnapshot step) {
         return ProjectStepDto.create(step.getId(), step.getDescription(), step.getDaysToProjectDeadline());
     }
 }

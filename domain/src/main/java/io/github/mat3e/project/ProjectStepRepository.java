@@ -1,5 +1,5 @@
 package io.github.mat3e.project;
 
 interface ProjectStepRepository {
-    void delete(ProjectStep entity);
+    void delete(ProjectStepSnapshot entity);
 }

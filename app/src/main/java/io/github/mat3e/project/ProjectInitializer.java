@@ -11,11 +11,11 @@ class ProjectInitializer {
 
     void init() {
         if (projectQueryRepository.count() == 0) {
-            var project = new Project();
+            var project = new ProjectSnapshot();
             project.setName("Example project");
-            project.addStep(new ProjectStep("First", -3, project));
-            project.addStep(new ProjectStep("Second", -2, project));
-            project.addStep(new ProjectStep("Third", 0, project));
+            project.addStep(new ProjectStepSnapshot("First", -3, project));
+            project.addStep(new ProjectStepSnapshot("Second", -2, project));
+            project.addStep(new ProjectStepSnapshot("Third", 0, project));
             projectRepository.save(project);
         }
     }
