@@ -47,7 +47,7 @@
                 <generated-value strategy="IDENTITY"/>
             </id>
             <basic name="name"/>
-            <one-to-many name="steps" fetch="EAGER">
+            <one-to-many name="steps" fetch="EAGER" orphan-removal="true">
                 <join-column name="project_id"/>
                 <cascade>
                     <cascade-all/>

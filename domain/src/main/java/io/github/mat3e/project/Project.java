@@ -4,8 +4,11 @@ import io.github.mat3e.project.dto.SimpleProject;
 import io.github.mat3e.project.dto.SimpleProjectSnapshot;
 
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
+import static java.util.function.Function.identity;
+import static java.util.stream.Collectors.toMap;
 import static java.util.stream.Collectors.toSet;
 
 class Project {
@@ -31,37 +34,22 @@ class Project {
         return SimpleProject.restore(new SimpleProjectSnapshot(id, name));
     }
 
-    Set<Step> modifySteps(final Set<ProjectStepSnapshot> stepSnapshots) {
-        Set<Step> stepsToRemove = new HashSet<>();
-        steps.forEach(existingStep -> stepSnapshots.stream()
-                .filter(potentialOverride -> existingStep.id == potentialOverride.getId())
-                .findFirst()
-                .ifPresentOrElse(
-                        overridingStep -> {
-                            existingStep.description = overridingStep.getDescription();
-                            existingStep.daysToProjectDeadline = overridingStep.getDaysToProjectDeadline();
-                        },
-                        () -> stepsToRemove.add(existingStep)
-                )
-        );
-        stepsToRemove.forEach(this::removeStep);
-        stepSnapshots.stream()
-                .filter(newStep -> steps.stream()
-                        .noneMatch(existingStep -> existingStep.id == newStep.getId())
-                ).map(Step::restore)
-                .collect(toSet())
-                // collecting first to allow multiple id=0
-                .forEach(this::addStep);
-        // can be converted to internal domain event, e.g. removed ids
-        return stepsToRemove;
-    }
-
-    private void addStep(Step step) {
-        steps.add(step);
-    }
-
-    private void removeStep(Step step) {
-        steps.remove(step);
+    void modifySteps(final Set<ProjectStepSnapshot> stepSnapshots) {
+        Map<Integer, Step> existingSteps = steps.stream()
+                .filter(step -> step.id != 0)
+                .collect(toMap(step -> step.id, identity()));
+        Set<Step> modifiedSteps = stepSnapshots.stream()
+                .map(stepSnapshot -> {
+                    Step existingStep = existingSteps.get(stepSnapshot.getId());
+                    if (existingStep == null) {
+                        return Step.restore(stepSnapshot);
+                    }
+                    existingStep.modify(stepSnapshot);
+                    return existingStep;
+                })
+                .collect(toSet());
+        steps.clear();
+        steps.addAll(modifiedSteps);
     }
 
     static class Step {
@@ -81,6 +69,11 @@ class Project {
 
         ProjectStepSnapshot getSnapshot() {
             return new ProjectStepSnapshot(id, description, daysToProjectDeadline);
+        }
+
+        private void modify(ProjectStepSnapshot snapshot) {
+            description = snapshot.getDescription();
+            daysToProjectDeadline = snapshot.getDaysToProjectDeadline();
         }
     }
 }

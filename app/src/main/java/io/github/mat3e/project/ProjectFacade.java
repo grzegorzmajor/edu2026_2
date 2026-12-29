@@ -8,7 +8,6 @@ import io.github.mat3e.task.dto.TaskDto;
 
 import java.time.ZonedDateTime;
 import java.util.List;
-import java.util.Set;
 
 import static java.util.stream.Collectors.toList;
 
@@ -38,9 +37,8 @@ public class ProjectFacade {
     private Project saveWithId(ProjectDto dtoToSave) {
         return projectRepository.findById(dtoToSave.getId()).map(existingProject -> {
             Project toSave = projectFactory.from(dtoToSave);
-            Set<Project.Step> removedSteps = existingProject.modifySteps(toSave.getSnapshot().getSteps());
+            existingProject.modifySteps(toSave.getSnapshot().getSteps());
             projectRepository.save(existingProject);
-            removedSteps.forEach(projectRepository::delete);
             return existingProject;
         }).orElseGet(() -> projectRepository.save(projectFactory.from(dtoToSave)));
     }

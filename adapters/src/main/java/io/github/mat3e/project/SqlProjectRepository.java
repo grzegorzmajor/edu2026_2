@@ -13,18 +13,12 @@ interface SqlProjectRepository extends Repository<ProjectSnapshot, Integer> {
 interface SqlProjectQueryRepository extends ProjectQueryRepository, Repository<ProjectSnapshot, Integer> {
 }
 
-interface SqlProjectStepRepository extends Repository<ProjectStepSnapshot, Integer> {
-    void deleteById(int id);
-}
-
 @org.springframework.stereotype.Repository
 class ProjectRepositoryImpl implements ProjectRepository {
     private final SqlProjectRepository repository;
-    private final SqlProjectStepRepository stepRepository;
 
-    ProjectRepositoryImpl(final SqlProjectRepository repository, final SqlProjectStepRepository stepRepository) {
+    ProjectRepositoryImpl(final SqlProjectRepository repository) {
         this.repository = repository;
-        this.stepRepository = stepRepository;
     }
 
     @Override
@@ -35,10 +29,5 @@ class ProjectRepositoryImpl implements ProjectRepository {
     @Override
     public Optional<Project> findById(final Integer id) {
         return repository.findById(id).map(Project::restore);
-    }
-
-    @Override
-    public void delete(final Project.Step entity) {
-        stepRepository.deleteById(entity.getSnapshot().getId());
     }
 }
